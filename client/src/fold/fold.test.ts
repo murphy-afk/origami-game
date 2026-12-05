@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { creaseDirection, reflectPoint, signedDistance } from "./geometry";
-import { applyFold, createSquare, sheetEdges } from "./sheet";
+import { applyFold, createSquare, sheetEdges, type Edge } from "./sheet";
 import type { Crease } from "./types";
 
 const verticalMidline: Crease = {
@@ -12,6 +12,15 @@ const diagonal: Crease = {
   a: { x: 0, y: 0 },
   b: { x: 1, y: 1 },
 };
+
+const creaseMissesSheet: Crease = {
+  a: { x: 2, y: 0 },
+  b: { x: 2, y: 1 },
+};
+
+function hasEdge(edges: Edge[], a: number, b: number): boolean {
+  return edges.some((edge) => (edge.a === a && edge.b === b) || (edge.a === b && edge.b === a));
+}
 
 describe("signedDistance", () => {
   it("is positive on one side of the crease and negative on the other", () => {
@@ -61,39 +70,50 @@ describe("creaseDirection", () => {
 
 describe("applyFold", () => {
   it("folds a square in half along its vertical midline", () => {
-    const square = createSquare(1);
-    const folded = applyFold(square, verticalMidline, "positive");
+    const folded = applyFold(createSquare(1), verticalMidline, "positive");
 
-    expect(folded.vertices).toEqual([
-      { x: 0, y: 0 },
-      { x: 0, y: 0 },
-      { x: 0, y: 1 },
-      { x: 0, y: 1 },
-    ]);
+    expect(folded.vertices).toHaveLength(6);
+    expect(folded.faces).toHaveLength(2);
 
+    // crease intersections sit exactly on the midline
+    expect(folded.vertices[4]).toEqual({ x: 0.5, y: 0 });
+    expect(folded.vertices[5]).toEqual({ x: 0.5, y: 1 });
+    // right-hand corners mirrored onto the left edge
+    expect(folded.vertices[1]).toEqual({ x: 0, y: 0 });
+    expect(folded.vertices[2]).toEqual({ x: 0, y: 1 });
+
+    // every vertex ends up in the left half
     for (const vertex of folded.vertices) {
+      expect(vertex.x).toBeGreaterThanOrEqual(-1e-9);
       expect(vertex.x).toBeLessThanOrEqual(0.5 + 1e-9);
+    }
+
+    // both layers stay inside the left half
+    for (const face of folded.faces) {
+      const xs = face.map((index) => folded.vertices[index].x);
+      expect(Math.max(...xs)).toBeLessThanOrEqual(0.5 + 1e-9);
     }
   });
 
   it("folds the opposite side when asked", () => {
-    const square = createSquare(1);
-    const folded = applyFold(square, verticalMidline, "negative");
+    const folded = applyFold(createSquare(1), verticalMidline, "negative");
 
-    expect(folded.vertices).toEqual([
-      { x: 1, y: 0 },
-      { x: 1, y: 0 },
-      { x: 1, y: 1 },
-      { x: 1, y: 1 },
-    ]);
+    expect(folded.vertices).toHaveLength(6);
+    expect(folded.faces).toHaveLength(2);
+    expect(folded.vertices[0]).toEqual({ x: 1, y: 0 });
+    expect(folded.vertices[3]).toEqual({ x: 1, y: 1 });
+
+    for (const vertex of folded.vertices) {
+      expect(vertex.x).toBeGreaterThanOrEqual(0.5 - 1e-9);
+    }
   });
 
-  it("leaves the face structure untouched", () => {
-    const square = createSquare(2);
-    const folded = applyFold(square, verticalMidline, "positive");
+  it("keeps the structure when the crease misses the sheet", () => {
+    const square = createSquare(1);
+    const folded = applyFold(square, creaseMissesSheet, "positive");
 
+    expect(folded.vertices).toEqual(square.vertices);
     expect(folded.faces).toEqual(square.faces);
-    expect(folded.faces).toHaveLength(1);
   });
 
   it("does not mutate the input sheet", () => {
@@ -110,16 +130,21 @@ describe("sheetEdges", () => {
     const edges = sheetEdges(createSquare(1));
 
     expect(edges).toHaveLength(4);
-    expect(edges).toContainEqual({ a: 0, b: 1 });
-    expect(edges).toContainEqual({ a: 1, b: 2 });
-    expect(edges).toContainEqual({ a: 2, b: 3 });
-    expect(edges).toContainEqual({ a: 3, b: 0 });
+    expect(hasEdge(edges, 0, 1)).toBe(true);
+    expect(hasEdge(edges, 1, 2)).toBe(true);
+    expect(hasEdge(edges, 2, 3)).toBe(true);
+    expect(hasEdge(edges, 3, 0)).toBe(true);
   });
 
-  it("keeps the same edge set after a fold", () => {
-    const square = createSquare(1);
-    const folded = applyFold(square, verticalMidline, "positive");
+  it("splits edges that cross the crease and shares the crease edge once", () => {
+    const folded = applyFold(createSquare(1), verticalMidline, "positive");
+    const edges = sheetEdges(folded);
 
-    expect(sheetEdges(folded)).toEqual(sheetEdges(square));
+    expect(hasEdge(edges, 0, 4)).toBe(true);
+    expect(hasEdge(edges, 4, 1)).toBe(true);
+    expect(hasEdge(edges, 4, 5)).toBe(true);
+    expect(hasEdge(edges, 0, 1)).toBe(false);
+    expect(hasEdge(edges, 2, 3)).toBe(false);
+    expect(edges.filter((edge) => hasEdge([edge], 4, 5))).toHaveLength(1);
   });
 });
