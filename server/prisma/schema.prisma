@@ -5,3 +5,36 @@ generator client {
 datasource db {
   provider = "mysql"
 }
+
+model User {
+  id           Int         @id @default(autoincrement())
+  username     String      @unique
+  passwordHash String
+  createdAt    DateTime    @default(now())
+  progress     Progress[]
+  folds        Fold[]
+}
+
+model Progress {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  levelId     Int
+  moves       Int
+  completedAt DateTime @default(now())
+
+  @@unique([userId, levelId])
+  @@index([userId])
+}
+
+model Fold {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  levelId   Int
+  name      String
+  steps     Json
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
