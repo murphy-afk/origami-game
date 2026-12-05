@@ -1,13 +1,19 @@
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import { prisma } from "../src/db";
 
+const SEED_USERNAME = "origami";
+const SEED_PASSWORD = "paper-cranes-123";
+
 async function main() {
+  const passwordHash = await bcrypt.hash(SEED_PASSWORD, 10);
+
   const user = await prisma.user.upsert({
-    where: { username: "origami" },
-    update: {},
+    where: { username: SEED_USERNAME },
+    update: { passwordHash },
     create: {
-      username: "origami",
-      passwordHash: "seed-placeholder-replaced-in-session-4",
+      username: SEED_USERNAME,
+      passwordHash,
       progress: {
         create: { levelId: 1, moves: 7 },
       },
@@ -25,7 +31,9 @@ async function main() {
   });
 
   const userCount = await prisma.user.count();
-  console.log(`Seeded user "${user.username}" — users in database: ${userCount}`);
+  console.log(
+    `Seeded user "${user.username}" (password: ${SEED_PASSWORD}) — users in database: ${userCount}`,
+  );
 }
 
 main()
