@@ -38,3 +38,14 @@ model Fold {
 
   @@index([userId])
 }
+
+model Level {
+  id           Int      @id @default(autoincrement())
+  order        Int      @unique
+  name         String
+  difficulty   Int
+  par          Int
+  allowedFolds Json
+  targetShape  Json
+  createdAt    DateTime @default(now())
+}

@@ -14,7 +14,7 @@ import { rotateAroundAxis } from "../fold/rotation3d";
 import { applyFold, createSquare } from "../fold/sheet";
 import type { Crease, FoldSide, Sheet, Vec2 } from "../fold/types";
 
-const INITIAL_SIZE = 2;
+const INITIAL_SIZE = 1;
 const FOLD_DURATION = 0.5;
 const DRAG_THRESHOLD = 0.08;
 const ON_CREASE_EPSILON = 1e-9;
