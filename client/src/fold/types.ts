@@ -20,3 +20,9 @@ export type Crease = {
 };
 
 export type FoldSide = "positive" | "negative";
+
+export type Polygon = [number, number][];
+
+export type TargetShape = {
+  polygons: Polygon[];
+};

@@ -18,6 +18,40 @@
   opacity: 0.7;
 }
 
+.win-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border: 1px solid rgba(60, 160, 90, 0.55);
+  border-radius: 8px;
+  background: rgba(60, 160, 90, 0.12);
+}
+
+.win-banner strong {
+  font-size: 18px;
+}
+
+.win-banner span {
+  opacity: 0.85;
+}
+
+.win-banner button,
+.reset-button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.15);
+  color: inherit;
+  cursor: pointer;
+}
+
+.win-banner button:hover,
+.reset-button:hover {
+  background: rgba(128, 128, 128, 0.28);
+}
+
 .scene-frame {
   width: min(640px, 92vw);
   height: min(480px, 60vh);

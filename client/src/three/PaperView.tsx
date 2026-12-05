@@ -43,13 +43,23 @@ function buildGeometry(sheet: Sheet): { geometry: BufferGeometry; slots: number[
   return { geometry, slots };
 }
 
-export function PaperView() {
+export type PaperViewProps = {
+  locked: boolean;
+  resetKey: number;
+  onFoldingStart: () => void;
+  onFoldingEnd: (sheet: Sheet) => void;
+};
+
+export function PaperView({ locked, resetKey, onFoldingStart, onFoldingEnd }: PaperViewProps) {
   const [sheet, setSheet] = useState<Sheet>(() => createSquare(INITIAL_SIZE));
 
   const sheetRef = useRef(sheet);
   sheetRef.current = sheet;
   const dragRef = useRef<DragState | null>(null);
   const animationRef = useRef<AnimationState | null>(null);
+  const callbacksRef = useRef({ onFoldingStart, onFoldingEnd });
+  callbacksRef.current = { onFoldingStart, onFoldingEnd };
+  const lastResetKey = useRef(resetKey);
 
   const { geometry, slots } = useMemo(() => buildGeometry(sheet), [sheet]);
 
@@ -89,7 +99,7 @@ export function PaperView() {
   }
 
   function handlePointerDown(event: ThreeEvent<PointerEvent>) {
-    if (animationRef.current) {
+    if (animationRef.current || locked) {
       return;
     }
     event.stopPropagation();
@@ -135,7 +145,19 @@ export function PaperView() {
 
     const side: FoldSide = signedDistance(crease, drag.start) > 0 ? "positive" : "negative";
     animationRef.current = { preFold: sheetRef.current, crease, side, elapsed: 0 };
+    callbacksRef.current.onFoldingStart();
   }
+
+  useEffect(() => {
+    if (lastResetKey.current === resetKey) {
+      return;
+    }
+    lastResetKey.current = resetKey;
+    dragRef.current = null;
+    animationRef.current = null;
+    updatePreviewLine(null);
+    setSheet(createSquare(INITIAL_SIZE));
+  }, [resetKey]);
 
   useEffect(() => {
     const handleUp = () => finishDrag(true);
@@ -191,8 +213,11 @@ export function PaperView() {
     geometry.computeVertexNormals();
 
     if (progress >= 1) {
+      const finished = animation;
       animationRef.current = null;
-      setSheet(applyFold(animation.preFold, animation.crease, animation.side));
+      const next = applyFold(finished.preFold, finished.crease, finished.side);
+      setSheet(next);
+      callbacksRef.current.onFoldingEnd(next);
     }
   });
 
