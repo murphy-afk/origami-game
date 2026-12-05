@@ -1,0 +1,16 @@
+export type Vec2 = {
+  x: number;
+  y: number;
+};
+
+export type Sheet = {
+  vertices: Vec2[];
+  faces: number[][];
+};
+
+export type Crease = {
+  a: Vec2;
+  b: Vec2;
+};
+
+export type FoldSide = "positive" | "negative";
