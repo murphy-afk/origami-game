@@ -285,8 +285,7 @@ export function PaperView({ locked, resetKey, onFoldingStart, onFoldingEnd }: Pa
         geometry={geometry}
         castShadow
         onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-      >
+        onPointerMove={handlePointerMove}>
         <meshStandardMaterial color="#fffdf5" roughness={0.85} side={DoubleSide} />
       </mesh>
       <primitive object={edgeLines} />

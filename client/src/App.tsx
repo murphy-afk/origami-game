@@ -156,15 +156,13 @@ function App() {
           <button
             type="button"
             className={view === "game" ? "tab active" : "tab"}
-            onClick={() => setView("game")}
-          >
+            onClick={() => setView("game")}>
             Game
           </button>
           <button
             type="button"
             className={view === "progress" ? "tab active" : "tab"}
-            onClick={() => setView("progress")}
-          >
+            onClick={() => setView("progress")}>
             Progress
           </button>
         </nav>
@@ -185,8 +183,7 @@ function App() {
                 key={item.id}
                 type="button"
                 className={item.id === selectedLevelId ? "level-chip active" : "level-chip"}
-                onClick={() => void selectLevel(item.id)}
-              >
+                onClick={() => void selectLevel(item.id)}>
                 {item.order}. {item.name}
               </button>
             ))}
@@ -203,8 +200,7 @@ function App() {
               if (selectedLevelId !== null) {
                 void selectLevel(selectedLevelId);
               }
-            }}
-          />
+            }} />
         )}
 
         {levelRes.status === "ready" && level && (
@@ -214,8 +210,7 @@ function App() {
                 locked={status === "solved"}
                 resetKey={resetKey}
                 onFoldingStart={handleFoldingStart}
-                onFoldingEnd={handleFoldingEnd}
-              />
+                onFoldingEnd={handleFoldingEnd} />
             </div>
             <p>Level: {level.name}</p>
 
@@ -256,8 +251,7 @@ function App() {
                 levels={levels}
                 progress={progressRes.data ?? []}
                 username={username}
-                onLogout={handleLogout}
-              />
+                onLogout={handleLogout} />
             )}
           </div>
         ) : (
