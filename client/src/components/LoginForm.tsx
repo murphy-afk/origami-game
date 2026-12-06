@@ -35,28 +35,31 @@ export function LoginForm({ onLogin }: LoginFormProps) {
       onSubmit={(event) => {
         event.preventDefault();
         void submit("login");
-      }}
-    >
+      }}>
       <p className="auth-caption">Log in to track your progress.</p>
-      <input
-        value={username}
-        onChange={(event) => setUsername(event.target.value)}
-        placeholder="Username"
-        autoComplete="username"
-      />
-      <input
-        type="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        placeholder="Password"
-        autoComplete="current-password"
-      />
+      <label className="field">
+        <span>Username</span>
+        <input
+          name="username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          autoComplete="username" />
+      </label>
+      <label className="field">
+        <span>Password</span>
+        <input
+          name="password"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="current-password" />
+      </label>
       {error && <p className="auth-error">{error}</p>}
       <div className="auth-actions">
-        <button type="submit" disabled={busy}>
+        <button className="btn-primary" type="submit" disabled={busy}>
           Log in
         </button>
-        <button type="button" disabled={busy} onClick={() => void submit("register")}>
+        <button className="btn-secondary" type="button" disabled={busy} onClick={() => void submit("register")}>
           Register
         </button>
       </div>

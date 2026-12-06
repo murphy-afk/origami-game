@@ -258,6 +258,28 @@
   color: var(--text-dim);
 }
 
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+}
+
 .progress-list {
   list-style: none;
   margin: 0;
@@ -269,13 +291,62 @@
 
 .progress-list li {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 13px;
   padding: 11px 15px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--surface);
+}
+
+.progress-list li:hover {
+  background: var(--surface-hover);
+}
+
+.progress-list li.solved {
+  border-color: rgba(110, 207, 143, 0.35);
+}
+
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.level-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.level-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stars {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.star {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.star.on {
+  color: var(--accent);
 }
 
 .level-name {
@@ -284,16 +355,69 @@
 
 .level-par {
   color: var(--text-dim);
-  font-size: 14px;
+  font-size: 13px;
 }
 
-.level-status-done {
+.status-badge {
+  font-family: var(--font-display);
+  font-size: 13px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-badge.done {
   color: var(--success);
-  font-size: 14px;
+  background: var(--success-soft);
+  border: 1px solid var(--success-border);
 }
 
-.level-status-todo {
+.status-badge.todo {
   color: var(--text-dim);
-  font-size: 14px;
-  opacity: 0.75;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 0;
+  color: var(--text-dim);
+}
+
+.empty-state svg {
+  width: 34px;
+  height: 34px;
+  opacity: 0.8;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field span {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.auth-actions .btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.auth-actions .btn-primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
 }
