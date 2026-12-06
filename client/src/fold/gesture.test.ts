@@ -36,6 +36,12 @@ describe("creaseFromDrag", () => {
   it("rejects a zero-length drag", () => {
     expect(() => creaseFromDrag({ x: 0.5, y: 0.5 }, { x: 0.5, y: 0.5 })).toThrow();
   });
+
+  it("snaps imprecise midpoints onto the grid", () => {
+    const crease = creaseFromDrag({ x: 0.8523, y: 0.617 }, { x: 0.1467, y: 0.617 });
+
+    expect(signedDistance(crease, { x: 0.5, y: 0.62 })).toBeCloseTo(0, 10);
+  });
 });
 
 describe("creaseDivides", () => {

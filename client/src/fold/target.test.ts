@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { creaseFromDrag } from "./gesture";
 import { applyFold, createSquare } from "./sheet";
 import { matchesTarget, sheetPolygons } from "./target";
 import type { Crease, TargetShape } from "./types";
@@ -76,5 +77,12 @@ describe("matchesTarget", () => {
     const folded = applyFold(createSquare(1), verticalMidline, "positive");
 
     expect(matchesTarget(folded, noisy)).toBe(true);
+  });
+
+  it("matches after a realistic imprecise drag gesture", () => {
+    const crease = creaseFromDrag({ x: 0.8523, y: 0.617 }, { x: 0.1467, y: 0.617 });
+    const folded = applyFold(createSquare(1), crease, "positive");
+
+    expect(matchesTarget(folded, leftHalf)).toBe(true);
   });
 });
