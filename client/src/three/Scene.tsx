@@ -1,4 +1,5 @@
 import { Canvas } from "@react-three/fiber";
+import { CameraRig } from "./CameraRig";
 import { PaperView, type PaperViewProps } from "./PaperView";
 
 export type SceneProps = PaperViewProps;
@@ -26,6 +27,7 @@ export function Scene(props: SceneProps) {
         shadow-camera-far={15}
         shadow-bias={-0.0005} />
       <directionalLight position={[-2, -1, 3]} intensity={0.5} />
+      <CameraRig />
       <PaperView {...props} />
     </Canvas>
   );

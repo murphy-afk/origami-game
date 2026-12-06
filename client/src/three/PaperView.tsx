@@ -277,10 +277,6 @@ export function PaperView({ locked, resetKey, onFoldingStart, onFoldingEnd }: Pa
 
   return (
     <group>
-      <mesh position={[0.5, 0.5, -0.05]} receiveShadow>
-        <planeGeometry args={[10, 10]} />
-        <shadowMaterial opacity={0.15} />
-      </mesh>
       <mesh
         geometry={geometry}
         castShadow
