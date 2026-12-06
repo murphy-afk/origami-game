@@ -10,7 +10,7 @@ import {
 import { DoubleSide } from "three";
 
 const TARGET = { x: 0.5, y: 0.5, z: 0 };
-const ORBIT_SPEED = 0.006;
+const ORBIT_SPEED = 0.008;
 
 export function CameraRig() {
   const camera = useThree((state) => state.camera);
