@@ -145,7 +145,13 @@ function App() {
   return (
     <main className="app">
       <header className="app-header">
-        <h1>Origami</h1>
+        <div className="brand">
+          <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 L22 20 L12 15 Z" fill="var(--accent)" />
+            <path d="M12 2 L2 20 L12 15 Z" fill="var(--accent)" opacity="0.5" />
+          </svg>
+          <h1>Origami</h1>
+        </div>
         <nav className="view-tabs">
           <button
             type="button"
