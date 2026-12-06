@@ -9,13 +9,85 @@
 
 .app h1 {
   margin: 0;
-  font-size: 40px;
+  font-size: 30px;
   letter-spacing: -1px;
 }
 
 .app p {
   margin: 0;
   opacity: 0.7;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.game-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.hidden {
+  display: none;
+}
+
+.loading {
+  margin: 0;
+  opacity: 0.65;
+}
+
+.error-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border: 1px solid rgba(224, 112, 112, 0.55);
+  border-radius: 8px;
+  background: rgba(224, 112, 112, 0.1);
+}
+
+.error-box button {
+  font: inherit;
+  padding: 4px 12px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.15);
+  color: inherit;
+  cursor: pointer;
+}
+
+.level-select {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.level-chip {
+  font: inherit;
+  padding: 5px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.level-chip.active {
+  background: rgba(128, 128, 128, 0.28);
+  border-color: rgba(128, 128, 128, 0.9);
+}
+
+.progress-shell {
+  width: min(480px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .win-banner {
