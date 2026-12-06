@@ -90,16 +90,28 @@ export function applyFold(sheet: Sheet, crease: Crease, side: FoldSide): Sheet {
   const toIndexFace = (polygon: ClipItem[]): number[] =>
     polygon.map((item) => (typeof item === "number" ? item : registerPoint(item)));
 
-  const faces: number[][] = [];
+  const parentLayers = sheet.layers ?? sheet.faces.map(() => 0);
+  const positiveFaces: number[][] = [];
+  const positiveLayers: number[] = [];
+  const negativeFaces: number[][] = [];
+  const negativeLayers: number[] = [];
 
-  for (const face of sheet.faces) {
+  const staticFaces = side === "positive" ? negativeFaces : positiveFaces;
+  const staticLayers = side === "positive" ? negativeLayers : positiveLayers;
+  const movedLayers = side === "positive" ? positiveLayers : negativeLayers;
+
+  for (let faceIndex = 0; faceIndex < sheet.faces.length; faceIndex++) {
+    const face = sheet.faces[faceIndex];
+    const layer = parentLayers[faceIndex] ?? 0;
+
     const liesOnCrease = face.every((index) => {
       const distance = signedDistance(crease, sheet.vertices[index]);
       return Math.abs(distance) <= ON_CREASE_EPSILON;
     });
     if (liesOnCrease) {
       if (face.length >= 3) {
-        faces.push([...face]);
+        staticFaces.push([...face]);
+        staticLayers.push(layer);
       }
       continue;
     }
@@ -108,12 +120,31 @@ export function applyFold(sheet: Sheet, crease: Crease, side: FoldSide): Sheet {
     const negative = clipFace(face, sheet.vertices, crease, "negative");
 
     if (positive.length >= 3) {
-      faces.push(toIndexFace(positive));
+      positiveFaces.push(toIndexFace(positive));
+      positiveLayers.push(layer);
     }
     if (negative.length >= 3) {
-      faces.push(toIndexFace(negative));
+      negativeFaces.push(toIndexFace(negative));
+      negativeLayers.push(layer);
     }
   }
+
+  // Lift the whole moved group strictly above every existing layer,
+  // preserving the relative stacking inside the group.
+  if (movedLayers.length > 0) {
+    let maxLayer = 0;
+    for (const layer of [...staticLayers, ...movedLayers]) {
+      maxLayer = Math.max(maxLayer, layer);
+    }
+    const minMoved = Math.min(...movedLayers);
+    const shift = maxLayer + 1 - minMoved;
+    for (let i = 0; i < movedLayers.length; i++) {
+      movedLayers[i] += shift;
+    }
+  }
+
+  const faces = [...positiveFaces, ...negativeFaces];
+  const layers = [...positiveLayers, ...negativeLayers];
 
   const foldedVertices = vertices.map((vertex) => {
     const distance = signedDistance(crease, vertex);
@@ -123,20 +154,26 @@ export function applyFold(sheet: Sheet, crease: Crease, side: FoldSide): Sheet {
     return vertex;
   });
 
-  return { vertices: foldedVertices, faces };
+  return { vertices: foldedVertices, faces, layers };
 }
 
 export type Edge = { a: number; b: number };
+export type SheetEdge = Edge & { layer: number };
 
-export function sheetEdges(sheet: Sheet): Edge[] {
+export function sheetEdgesWithLayers(sheet: Sheet): SheetEdge[] {
+  const faceLayers = sheet.layers ?? sheet.faces.map(() => 0);
   const seen = new Set<string>();
+  const layerByKey = new Map<string, number>();
   const edges: Edge[] = [];
 
-  for (const face of sheet.faces) {
+  for (let faceIndex = 0; faceIndex < sheet.faces.length; faceIndex++) {
+    const face = sheet.faces[faceIndex];
+    const layer = faceLayers[faceIndex] ?? 0;
     for (let i = 0; i < face.length; i++) {
       const u = face[i];
       const v = face[(i + 1) % face.length];
       const key = u < v ? `${u}-${v}` : `${v}-${u}`;
+      layerByKey.set(key, Math.max(layerByKey.get(key) ?? 0, layer));
       if (!seen.has(key)) {
         seen.add(key);
         edges.push({ a: u, b: v });
@@ -144,5 +181,12 @@ export function sheetEdges(sheet: Sheet): Edge[] {
     }
   }
 
-  return edges;
+  return edges.map((edge) => {
+    const key = edge.a < edge.b ? `${edge.a}-${edge.b}` : `${edge.b}-${edge.a}`;
+    return { ...edge, layer: layerByKey.get(key) ?? 0 };
+  });
+}
+
+export function sheetEdges(sheet: Sheet): Edge[] {
+  return sheetEdgesWithLayers(sheet).map((edge) => ({ a: edge.a, b: edge.b }));
 }

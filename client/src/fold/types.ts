@@ -12,6 +12,7 @@ export type Vec3 = {
 export type Sheet = {
   vertices: Vec2[];
   faces: number[][];
+  layers?: number[];
 };
 
 export type Crease = {

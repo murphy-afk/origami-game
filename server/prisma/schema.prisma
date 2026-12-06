@@ -46,6 +46,7 @@ model Level {
   difficulty   Int
   par          Int
   allowedFolds Json
+  instructions Json?
   targetShape  Json
   createdAt    DateTime @default(now())
 }

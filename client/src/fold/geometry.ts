@@ -35,3 +35,10 @@ export function reflectPoint(crease: Crease, point: Vec2): Vec2 {
     y: point.y - 2 * distance * normal.y,
   };
 }
+
+export function sameCreaseLine(a: Crease, b: Crease, tolerance = 0.07): boolean {
+  return (
+    Math.abs(signedDistance(a, b.a)) <= tolerance &&
+    Math.abs(signedDistance(a, b.b)) <= tolerance
+  );
+}

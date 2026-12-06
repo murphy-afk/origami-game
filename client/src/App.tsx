@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import { Scene } from "./three/Scene";
+import type { FoldResult } from "./three/PaperView";
 import { matchesTarget } from "./fold/target";
-import type { Sheet } from "./fold/types";
+import { sameCreaseLine } from "./fold/geometry";
 import { apiRequest, clearSession, getToken, getUsername } from "./api/client";
 import type { Level, LevelSummary, ProgressEntry } from "./api/types";
 import { ErrorBox } from "./components/ErrorBox";
@@ -41,12 +42,18 @@ function App() {
   const [status, setStatus] = useState<Status>("idle");
   const [foldsUsed, setFoldsUsed] = useState(0);
   const [resetKey, setResetKey] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [hint, setHint] = useState<string | null>(null);
   const [view, setView] = useState<View>("game");
   const [username, setUsername] = useState<string | null>(() => getUsername());
   const [progressRes, setProgressRes] = useState<Resource<ProgressEntry[]>>(ready<ProgressEntry[]>([]));
 
   const level = levelRes.data;
   const levels = levelsRes.data ?? [];
+  const steps = level?.instructions ?? [];
+  const currentStep = steps[stepIndex] ?? null;
+  const guide =
+    status !== "solved" && currentStep ? { crease: currentStep.crease, side: currentStep.side } : null;
 
   async function loadLevels(): Promise<LevelSummary[]> {
     setLevelsRes(loading<LevelSummary[]>([]));
@@ -68,6 +75,8 @@ function App() {
       setLevelRes(ready(data.level));
       setStatus("idle");
       setFoldsUsed(0);
+      setStepIndex(0);
+      setHint(null);
       setResetKey((key) => key + 1);
     } catch (err) {
       setLevelRes(failed<Level>(errorMessage(err)));
@@ -115,22 +124,47 @@ function App() {
 
   function handleFoldingStart() {
     setStatus("folding");
+    setHint(null);
   }
 
-  function handleFoldingEnd(sheet: Sheet) {
+  function saveProgress(moves: number) {
+    if (!level || !getToken()) {
+      return;
+    }
+    apiRequest("/api/progress", {
+      method: "POST",
+      body: { levelId: level.id, moves },
+    })
+      .then(() => refreshProgress())
+      .catch(() => undefined);
+  }
+
+  function handleFoldingEnd(result: FoldResult) {
     const totalFolds = foldsUsed + 1;
     setFoldsUsed(totalFolds);
 
-    if (level && matchesTarget(sheet, level.targetShape)) {
-      setStatus("solved");
-      if (getToken()) {
-        apiRequest("/api/progress", {
-          method: "POST",
-          body: { levelId: level.id, moves: totalFolds },
-        })
-          .then(() => refreshProgress())
-          .catch(() => undefined);
+    if (steps.length > 0 && stepIndex < steps.length) {
+      const step = steps[stepIndex];
+      if (sameCreaseLine(result.crease, step.crease)) {
+        const nextIndex = stepIndex + 1;
+        setStepIndex(nextIndex);
+        if (nextIndex >= steps.length) {
+          setStatus("solved");
+          saveProgress(totalFolds);
+        } else {
+          setStatus("idle");
+        }
+      } else {
+        setHint("That fold missed the guide — try again");
+        setStatus("idle");
+        setResetKey((key) => key + 1);
       }
+      return;
+    }
+
+    if (level && matchesTarget(result.sheet, level.targetShape)) {
+      setStatus("solved");
+      saveProgress(totalFolds);
     } else {
       setStatus("idle");
     }
@@ -139,6 +173,8 @@ function App() {
   function resetLevel() {
     setStatus("idle");
     setFoldsUsed(0);
+    setStepIndex(0);
+    setHint(null);
     setResetKey((key) => key + 1);
   }
 
@@ -209,10 +245,31 @@ function App() {
               <Scene
                 locked={status === "solved"}
                 resetKey={resetKey}
+                guide={guide}
                 onFoldingStart={handleFoldingStart}
                 onFoldingEnd={handleFoldingEnd} />
             </div>
-            <p>Level: {level.name}</p>
+
+            {steps.length > 0 ? (
+              <div className="instruction-card">
+                <div className="instruction-head">
+                  <span className="level-tag">{level.name}</span>
+                  <span className="step-count">
+                    {status === "solved"
+                      ? "All steps complete"
+                      : `Step ${stepIndex + 1} of ${steps.length}`}
+                  </span>
+                </div>
+                <p className="step-text">
+                  {status === "solved"
+                    ? "Nicely folded!"
+                    : steps[Math.min(stepIndex, steps.length - 1)].text}
+                </p>
+                {hint && status !== "solved" && <p className="step-hint">{hint}</p>}
+              </div>
+            ) : (
+              <p>Level: {level.name}</p>
+            )}
 
             {status === "solved" && (
               <div className="win-banner" role="status">

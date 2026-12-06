@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creaseDirection, signedDistance } from "./geometry";
+import { creaseDirection, sameCreaseLine, signedDistance } from "./geometry";
 import { creaseDivides, creaseFromDrag } from "./gesture";
 import { createSquare } from "./sheet";
 
@@ -57,5 +57,39 @@ describe("creaseDivides", () => {
     const crease = { a: { x: 2, y: 0 }, b: { x: 2, y: 1 } };
 
     expect(creaseDivides(square.vertices, crease)).toBe(false);
+  });
+});
+
+describe("sameCreaseLine", () => {
+  const vertical: { a: { x: number; y: number }; b: { x: number; y: number } } = {
+    a: { x: 0.5, y: 0 },
+    b: { x: 0.5, y: 1 },
+  };
+
+  it("matches the same line described by different points", () => {
+    const other = { a: { x: 0.5, y: -3 }, b: { x: 0.5, y: 7 } };
+    expect(sameCreaseLine(vertical, other)).toBe(true);
+  });
+
+  it("matches regardless of direction", () => {
+    const reversed = { a: { x: 0.5, y: 1 }, b: { x: 0.5, y: 0 } };
+    expect(sameCreaseLine(vertical, reversed)).toBe(true);
+  });
+
+  it("rejects a parallel line even when close", () => {
+    const offset = { a: { x: 0.6, y: 0 }, b: { x: 0.6, y: 1 } };
+    expect(sameCreaseLine(vertical, offset)).toBe(false);
+  });
+
+  it("tolerates small angle errors on diagonal creases", () => {
+    const diagonal = { a: { x: 0, y: 0 }, b: { x: 1, y: 1 } };
+    const slightlyOff = { a: { x: 0, y: 0 }, b: { x: 1, y: 1.05 } };
+    expect(sameCreaseLine(diagonal, slightlyOff)).toBe(true);
+  });
+
+  it("rejects a clearly wrong diagonal", () => {
+    const diagonal = { a: { x: 0, y: 0 }, b: { x: 1, y: 1 } };
+    const otherDiagonal = { a: { x: 0, y: 1 }, b: { x: 1, y: 0 } };
+    expect(sameCreaseLine(diagonal, otherDiagonal)).toBe(false);
   });
 });

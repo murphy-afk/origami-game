@@ -1,4 +1,4 @@
-import type { TargetShape } from "../fold/types";
+import type { Crease, FoldSide, TargetShape } from "../fold/types";
 
 export type LevelSummary = {
   id: number;
@@ -8,9 +8,16 @@ export type LevelSummary = {
   par: number;
 };
 
+export type Step = {
+  text: string;
+  crease: Crease;
+  side: FoldSide;
+};
+
 export type Level = LevelSummary & {
   targetShape: TargetShape;
   allowedFolds: unknown;
+  instructions?: Step[] | null;
 };
 
 export type ProgressEntry = {

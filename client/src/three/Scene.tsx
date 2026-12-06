@@ -10,7 +10,9 @@ export function Scene(props: SceneProps) {
       flat
       shadows
       camera={{ position: [0.5, 1.3, 2.1], fov: 50 }}
-      onCreated={({ camera }) => camera.lookAt(0.5, 0.5, 0)}>
+      onCreated={(state) => {
+        state.camera.lookAt(0.5, 0.5, 0);
+      }}>
       <color attach="background" args={["#f4f1ea"]} />
       <ambientLight intensity={0.75} />
       <directionalLight position={[1.5, 2, 5]} intensity={2.3} />

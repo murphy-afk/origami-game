@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { creaseDirection, reflectPoint, signedDistance } from "./geometry";
-import { applyFold, createSquare, sheetEdges, type Edge } from "./sheet";
+import { applyFold, createSquare, sheetEdges, sheetEdgesWithLayers, type Edge } from "./sheet";
 import type { Crease } from "./types";
 
 const verticalMidline: Crease = {
@@ -146,5 +146,42 @@ describe("sheetEdges", () => {
     expect(hasEdge(edges, 0, 1)).toBe(false);
     expect(hasEdge(edges, 2, 3)).toBe(false);
     expect(edges.filter((edge) => hasEdge([edge], 4, 5))).toHaveLength(1);
+  });
+});
+
+describe("layer stacking", () => {
+  const horizontalMidline: Crease = {
+    a: { x: 0, y: 0.5 },
+    b: { x: 1, y: 0.5 },
+  };
+
+  it("puts the folded piece above the static piece", () => {
+    const folded = applyFold(createSquare(1), verticalMidline, "positive");
+
+    expect(folded.layers).toHaveLength(2);
+    const [movedLayer, staticLayer] = folded.layers ?? [];
+    expect(movedLayer).toBeGreaterThan(staticLayer);
+  });
+
+  it("lifts the moved group strictly above every existing layer on a second fold", () => {
+    const once = applyFold(createSquare(1), verticalMidline, "positive");
+    const twice = applyFold(once, horizontalMidline, "negative");
+
+    expect(twice.faces).toHaveLength(4);
+    expect([...(twice.layers ?? [])].sort((a, b) => a - b)).toEqual([0, 1, 2, 3]);
+  });
+
+  it("gives a shared crease edge the topmost owning layer", () => {
+    const folded = applyFold(createSquare(1), verticalMidline, "positive");
+    const creaseEdge = sheetEdgesWithLayers(folded).find(
+      (edge) => hasEdge([edge], 4, 5),
+    );
+
+    expect(creaseEdge?.layer).toBe(Math.max(...(folded.layers ?? [])));
+  });
+
+  it("leaves layerless sheets at layer zero", () => {
+    const edges = sheetEdgesWithLayers(createSquare(1));
+    expect(edges.every((edge) => edge.layer === 0)).toBe(true);
   });
 });
